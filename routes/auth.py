@@ -1,12 +1,12 @@
 from flask import Blueprint, request, jsonify
+from models import PropertyOwners, Landlord, Tenants, db
 from flask_jwt_extended import create_access_token
-from models import PropertyOwners, Landlord, Tenants
-from app import db
+
 
 auth_bp = Blueprint('auth', __name__)
 
 #login for the roles
-auth_bp.route('/login', methods=['POST'])
+@auth_bp.route('/login', methods=['POST'])
 def login():
 
     data = request.get_json()
@@ -18,7 +18,7 @@ def login():
      
     user = PropertyOwners.query.filter_by(email=email).first()
     if user and user.check_password(password):
-        token = create_access_token(identity={'id':user.id, 'role':'propert_owner'})
+        token = create_access_token(identity={'id':user.id, 'role':'property_owner'})
         return jsonify({'token': token, 'user':user.to_dict()})
 
     user = Landlord.query.filter_by(email=email).first()
@@ -29,7 +29,7 @@ def login():
     user = Tenants.query.filter_by(email=email).first()
     if user and user.check_password(password):
         token = create_access_token(identity={'id':user.id, 'role':'tenant'})
-        return jsonify({'token': token, 'user': user.to_dict})
+        return jsonify({'token': token, 'user': user.to_dict()})
     
     return jsonify({'error': 'wrong email or password'}), 401
 
