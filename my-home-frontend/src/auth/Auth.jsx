@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react"
 
-const API = "http://127.0.0.1:5000/api"
+const API = "/api"
 const AuthContext = createContext(null)
 
 export const useAuth = () => useContext(AuthContext)
