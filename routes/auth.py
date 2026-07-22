@@ -39,6 +39,8 @@ def login():
             additional_claims={'role': 'tenant'}
         )
         return jsonify({'token': token, 'user': user.to_dict()})
+    
+    return jsonify ({'erroe': 'Invalid emailor password'}), 401
         
 #registering a new property owner
 @auth_bp.route('/register', methods=['POST'])
