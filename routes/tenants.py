@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from models import Tenants, RentPayment, Issue
 
 tenants_bp = Blueprint('Tenants', __name__)
@@ -8,14 +8,13 @@ tenants_bp = Blueprint('Tenants', __name__)
 @tenants_bp.route('/me', methods=['GET'])
 @jwt_required()
 def my_profile():
+    claims = get_jwt()
+    if claims.get('role') != 'tenant' :
+        return jsonify ({'error' : 'acces denied'})
 
-    identity = get_jwt_identity()
-
-    if identity['role'] != 'tenant':
-        return jsonify({'error': 'You do not have permission'}), 403
-    
-    tenant = Tenants.query.get(identity['id'])
-    payments = RentPayment.query.filter_by(tenant_id=tenant.id).order_by(RentPayment.created_at.desc()).all
+    tenant_id = get_jwt_identity()
+    tenant = Tenants.query.get(int(tenant_id))
+    payments = RentPayment.query.filter_by(tenant_id=tenant.id).order_by(RentPayment.created_at.desc()).all()
     issues = Issue.query.filter_by(tenant_id=tenant.id).order_by(Issue.created_at.desc()).all()
 
     return jsonify({

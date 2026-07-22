@@ -28,7 +28,11 @@ export default function OwnerDashboard() {
   const addLandlord = async () => {
     setError('')
     try {
-      await apiFetch('/owners/landlords', { method: 'POST', body: JSON.stringify(form) })
+      await apiFetch('/owners/landlords', { method: 'POST', headers: {
+        'Content-type' : 'application/json'
+      },
+      body :  JSON.stringify(form)
+     })
       setModal(false)
       setForm({})
       setSuccess('Landlord added successfully!')

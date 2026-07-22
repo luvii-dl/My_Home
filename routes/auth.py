@@ -18,21 +18,28 @@ def login():
      
     user = PropertyOwners.query.filter_by(email=email).first()
     if user and user.check_password(password):
-        token = create_access_token(identity={'id':user.id, 'role':'property_owner'})
+        token = create_access_token(
+            identity= str(user.id),
+            additional_claims={'role' : 'property_owner'} 
+        )
         return jsonify({'token': token, 'user':user.to_dict()})
-
+       
     user = Landlord.query.filter_by(email=email).first()
     if user and user.check_password(password): 
-        token = create_access_token(identity={'id':user.id, 'role':'landlord'})
-        return jsonify ({'token':token, 'user': user.to_dict()})
-    
+        token = create_access_token(
+            identity = str(user.id),
+            additional_claims = {'role': 'landlord'}
+        )
+        return jsonify({'token': token, 'user':user.to_dict()})
+        
     user = Tenants.query.filter_by(email=email).first()
     if user and user.check_password(password):
-        token = create_access_token(identity={'id':user.id, 'role':'tenant'})
+        token = create_access_token(
+            identity = str(user.id),
+            additional_claims={'role': 'tenant'}
+        )
         return jsonify({'token': token, 'user': user.to_dict()})
-    
-    return jsonify({'error': 'wrong email or password'}), 401
-
+        
 #registering a new property owner
 @auth_bp.route('/register', methods=['POST'])
 def register():
@@ -53,12 +60,36 @@ def register():
      db.session.add(owner)
      db.session.commit()
 
-     token = create_access_token(identity={'id': owner.id, 'role':'propert_owner'})
-     return jsonify({'token':token, 'user':owner.to_dict()}), 201
+     token = create_access_token(
+         identity = str(owner.id),
+         additional_claims = {'role': 'property_owner'}
+     )
 
+#registering a new landlord 
+@auth_bp.route('/register/landlord', methods=['POST'])
+def register_landlord():
+    data = request.get_json()
 
+    existing = Landlord.query.filter_by(email=data.get('email')).first()
+    if existing:
+        return jsonify({'error': 'Email is already registered'}), 409
 
+    landlord = Landlord(
+        name = data['name'],
+        email = data['email'],
+        phone = data['phone']
 
+    )
+    landlord.set_password(data['password'])
+
+    db.session.add(landlord)
+    db.session.commit()
+
+    token = create_access_token(
+        identity = str(landlord.id),
+        additional_claims = {'role': 'landlord'}
+    )
+    return jsonify({'token': token, 'user': landlord.to_dict()}), 201
     
 
 

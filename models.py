@@ -33,7 +33,7 @@ class PropertyOwners(db.Model):
 class Landlord(db.Model):
         __tablename__='landlords'
         id = db.Column(db.Integer,primary_key=True)
-        property_owners_id = db.Column(db.Integer, db.ForeignKey('property_owners.id'), nullable=False)
+        property_owners_id = db.Column(db.Integer, db.ForeignKey('property_owners.id'), nullable=True)
         name = db.Column(db.String(100), nullable=False)
         email= db.Column(db.String(100), unique=True, nullable=False)
         phone = db.Column(db.String(20), nullable=False)
@@ -79,6 +79,15 @@ class Building(db.Model):
         issue = db.relationship('Issue', back_populates='buildings', cascade='all, delete')
         caretakers = db.relationship('Caretaker', back_populates='building')
 
+        def to_dict(self):
+              return {
+                    'id' : self.id,
+                    'property_owners_id' : self.property_owners_id,
+                    'landlord_id' : self.landlord_id,
+                    'name' : self.name,
+                    'address' : self.address
+              }
+
 
 class Caretaker(db.Model):
         __tablename__='caretakers'
@@ -102,6 +111,14 @@ class Units(db.Model):
         building = db.relationship('Building', back_populates='units')
         tenants = db.relationship('Tenants', back_populates='units', cascade='all, delete')
         payments = db.relationship('RentPayment', back_populates='unit', cascade='all, delete')
+
+        def to_dict(self):
+              return {
+                    'id' : self.id,
+                    'buliding_id' : self.building_id,
+                    'unit_number' : self.unit_number,
+                    'status' : self.status
+              }
 
 class Tenants(db.Model):
         __tablename__='tenants'
@@ -149,6 +166,18 @@ class RentPayment(db.Model):
         unit = db.relationship('Units', back_populates='payments')
         landlord = db.relationship('Landlord', back_populates='payments')
 
+        def to_dict(self):
+              return {
+                    'id' : self.id,
+                    'tenant_id': self.tenant_id,
+                    'unit_id' : self.unit_id,
+                    'landlord_id' : self.landlord_id,
+                    'amount_paid' : self.amount_paid,
+                    'payment_date' : self.payment_date,
+                    'status' : self.status,
+                    'receipt_number' : self.receipt_number
+              }
+
 class Issue(db.Model):
         __tablename__ = 'issue'
         id = db.Column(db.Integer, primary_key=True)
@@ -163,6 +192,17 @@ class Issue(db.Model):
         tenant = db.relationship('Tenants', back_populates='issue')
         buildings = db.relationship('Building', back_populates='issue')
         landlord = db.relationship('Landlord', back_populates='issue')
+
+        def to_dict(self):
+              return {
+                    'id' : self.id,
+                    'tenant_id' : self.tenant_id,
+                    'building_id' : self.building_id,
+                    'landlord_id' : self.landlord_id,
+                    'title' : self.title,
+                    'description' : self.description,
+                    'status' : self.status
+              }
         
 
 

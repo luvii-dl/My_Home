@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from models import Building, Units, RentPayment, Issue, Tenants, db
 import uuid
 from datetime import datetime
@@ -16,16 +16,17 @@ issues_bp    = Blueprint('issues',    __name__)
 def get_buildings():
 
     identity = get_jwt_identity()
+    claims = get_jwt()
 
-    if identity['role'] == 'property_owner':
-        buildings = Building.query.filter_by(property_owners_id=identity['id']).all()
+    if claims['role'] == 'property_owner':
+        buildings = Building.query.filter_by(property_owners_id=int(identity)).all()
 
-    elif identity['role'] == 'landlord':
-        buildings = Building.query.filter_by(landlords_id=identity['id']).all()
+    elif claims['role'] == 'landlord':
+        buildings = Building.query.filter_by(landlords_id=int(identity)).all()
 
     else:
         # Tenant only sees their own building
-        tenant    = Tenants.query.get(identity['id'])
+        tenant    = Tenants.query.get(int(identity))
         buildings = [tenant.unit.building] if tenant and tenant.unit else []
 
     return jsonify([b.to_dict() for b in buildings])
@@ -106,13 +107,14 @@ def record_payment():
 def get_payments():
 
     identity = get_jwt_identity()
+    claims = get_jwt()
 
-    if identity['role'] == 'landlord':
-        payments = RentPayment.query.filter_by(landlord_id=identity['id'])\
+    if claims['role'] == 'landlord':
+        payments = RentPayment.query.filter_by(landlord_id=int(identity))\
                     .order_by(RentPayment.created_at.desc()).all()
 
-    elif identity['role'] == 'tenant':
-        payments = RentPayment.query.filter_by(tenant_id=identity['id'])\
+    elif claims['role'] == 'tenant':
+        payments = RentPayment.query.filter_by(tenant_id=int(identity))\
                     .order_by(RentPayment.created_at.desc()).all()
 
     else:
@@ -126,13 +128,14 @@ def get_payments():
 def get_issues():
 
     identity = get_jwt_identity()
+    claims = get_jwt()
 
-    if identity['role'] == 'tenant':
-        issues = Issue.query.filter_by(tenant_id=identity['id'])\
+    if claims['role'] == 'tenant':
+        issues = Issue.query.filter_by(tenant_id=int(identity))\
                     .order_by(Issue.created_at.desc()).all()
 
-    elif identity['role'] == 'landlord':
-        issues = Issue.query.filter_by(landlord_id=identity['id'])\
+    elif claims['role'] == 'landlord':
+        issues = Issue.query.filter_by(landlord_id=int(identity))\
                     .order_by(Issue.created_at.desc()).all()
 
     else:
